@@ -3,11 +3,11 @@
 # Summer models of black bear incidents in Yosemite
 # =============================================================================
 # Aggregates monthly data to one summer (June-September) per year and fits negative
-# binomial GLMs (glmmTMB) of food-related and HBV incidents (stored in the
+# binomial GLMs (glmmTMB) of food-related and VEHICLE incidents (stored in the
 # vehicle_incidents column). Covariates are summer visitation and prior
 # growing-season (November-April) precipitation, with a quadratic time trend.
 #
-# Input:   data_cleaned/monthly_incidents_publication.csv
+# Input:   monthly_incidents_publication.csv
 
 # =============================================================================
 # LOAD LIBRARIES
@@ -24,7 +24,7 @@ library(ggplot2)
 # READ IN AND FILTER DATA
 # =============================================================================
 # Read in incidents
-incidents <- read_csv("data_cleaned/monthly_incidents_publication.csv") %>% 
+incidents <- read_csv("monthly_incidents_publication.csv") %>% 
   mutate(
     year  = as.factor(year),
     month = as.factor(month)
@@ -125,7 +125,7 @@ incidents_yearly <- incidents_yearly[order(incidents_yearly$year), ]
 incidents_yearly$time <- seq_len(nrow(incidents_yearly)) # make as number
 
 # =============================================================================
-# MODELS FOR HBV AND FOOD INCIDENTS
+# MODELS FOR VEHICLE AND FOOD INCIDENTS
 # =============================================================================
 
 # -------------------------
@@ -139,7 +139,7 @@ food_mod  <- glmmTMB(
 )
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
 hbv_mod  <- glmmTMB(
   vehicle_incidents_summer ~ visitors_scaled + growing_season_precip_scaled +
@@ -160,7 +160,7 @@ hbv_mod  <- glmmTMB(
   dplyr::select(-c(effect, component, statistic)))
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
 (coef_df_full <- tidy(hbv_mod, effects = "fixed", conf.int = TRUE) %>%
   mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
@@ -192,7 +192,7 @@ hbv_mod  <- glmmTMB(
   theme_classic())
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
 (coef_df <- tidy(hbv_mod, effects = "fixed", conf.int = TRUE) %>%
   filter(term != "(Intercept)") %>%  # usually excluded since it's on a different scale
@@ -241,7 +241,7 @@ incidents_yearly <- incidents_yearly %>%
   theme(axis.text.x = element_text(angle = 45, hjust = 1)))
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
 incidents_yearly <- incidents_yearly %>%
   mutate(predicted = predict(hbv_mod, type = "response"))
@@ -283,7 +283,7 @@ plotResiduals(sim_res, incidents_yearly$time) # lower quantile significant
 acf(residuals(sim_res)) # all good
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
 sim_res <- simulateResiduals(hbv_mod)
 plot(sim_res) #all good

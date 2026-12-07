@@ -3,7 +3,7 @@
 # year-round models of black bear incidents in Yosemite
 # =============================================================================
 # Fits negative binomial GLMMs (glmmTMB) of monthly incident counts for two
-# response types: food-related incidents and HBV incidents (stored in the
+# response types: food-related incidents and VEHICLE incidents (stored in the
 # vehicle_incidents column). Covariates are visitation, prior precipitation, and
 # two oak indices. Each model also includes a cyclic seasonal spline, a
 # quadratic time trend, an AR(1) residual process, and a seasonal
@@ -27,7 +27,7 @@ library(stringr)
 # =============================================================================
 # LOAD DATA, REMOVE COVID CLOSURE MONTHS AND 2010
 # =============================================================================
-incidents <- read_csv("data_cleaned/monthly_incidents_publication.csv") %>% 
+incidents <- read_csv("monthly_incidents_publication.csv") %>% 
   mutate(
     year  = as.factor(year),
     month = as.factor(month)
@@ -129,7 +129,7 @@ incidents$time_factor <- factor(
 # 0s in winter months (maybe the seasonal spline isn't this best for this then since only 1 part of year)
 
 # =============================================================================
-# GAMS FOR HBV AND FOOD INCIDENTS
+# GAMS FOR VEHICLE AND FOOD INCIDENTS
 # =============================================================================
 incidents$dummy_grp <- factor(1, levels = 1)
 
@@ -166,9 +166,9 @@ food_full_gam <- glmmTMB(
 )
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
-HBV_full_gam <- glmmTMB(
+VEHICLE_full_gam <- glmmTMB(
   
   vehicle_incidents ~
     
@@ -209,9 +209,9 @@ HBV_full_gam <- glmmTMB(
   dplyr::select(-c(effect, statistic)))
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
-(coef_df_full2 <- tidy(HBV_full_gam, effects = "fixed", conf.int = TRUE) %>%
+(coef_df_full2 <- tidy(VEHICLE_full_gam, effects = "fixed", conf.int = TRUE) %>%
   mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
   dplyr::select(-c(effect, statistic)))
 
@@ -251,10 +251,10 @@ HBV_full_gam <- glmmTMB(
 
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
 cond_eff_hbv <- broom.mixed::tidy(
-  HBV_full_gam,
+  VEHICLE_full_gam,
   effects = "fixed",
   conf.int = TRUE
 )  %>%
@@ -314,9 +314,9 @@ incidents$predicted <- predict(food_full_gam, type = "response")
 
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
-incidents$predicted <- predict(HBV_full_gam, type = "response")
+incidents$predicted <- predict(VEHICLE_full_gam, type = "response")
 
 (obs_pred_hbv <- ggplot(incidents, aes(x = as.Date(paste0(month_year, "-01")))) +
   geom_line(aes(y = vehicle_incidents, color = "Observed"), linewidth = .7) +
@@ -371,9 +371,9 @@ acf(residuals(sim_res))
 plotResiduals(sim_res, incidents$month) # all good
 
 # -------------------------
-# HBV
+# VEHICLE
 # -------------------------
-full_gam <- HBV_full_gam
+full_gam <- VEHICLE_full_gam
 # residuals
 sim_res <- simulateResiduals(full_gam, n = 1000)
 
