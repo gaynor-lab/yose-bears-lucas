@@ -84,4 +84,11 @@ conflicts_per_bear <- count(incident_full, BearID, Sex) %>%
 (combined_hist <- age_sex_counts_hist + conflicts_per_bear_hist + plot_annotation(tag_levels = "A"))
 ggsave("figures/conflict-histograms.png", height = 4, width = 10)
 
+# Summarize number with 
+nrow(filter(conflicts_per_bear, n == 1)) / nrow(conflicts_per_bear) # 52% bears only involved in one conflict
 
+
+
+# Explore age-sex individuals
+conflicts_per_bear <- count(incident_full, BearID, Sex, est_age) %>% 
+  filter(is.na(BearID) == FALSE)
