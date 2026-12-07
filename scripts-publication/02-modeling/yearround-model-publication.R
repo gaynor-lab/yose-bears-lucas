@@ -37,9 +37,9 @@ incidents <- read_csv("monthly_incidents_publication.csv") %>%
 # this period, making visitation and incident counts unrepresentative of normal
 # conditions. Removing these 4 rows and 2010 leaves 176 monthly observations.
 incidents <- incidents %>%
-  filter(!(Month_Year %in% c("2020-03", "2020-04", "2020-05", "2020-06")),
+  filter(!(month_year %in% c("2020-03", "2020-04", "2020-05", "2020-06")),
          Year != "2010") %>%
-  arrange(Month_Year)
+  arrange(month_year)
 
 # =============================================================================
 # ADD OFFSET AND SCALE COVARIATES
@@ -83,7 +83,7 @@ incidents %>%
 # =============================================================================
 # glmmTMB does not support s() terms directly, so we manually construct a
 # cyclic cubic spline basis using mgcv::smoothCon() and add the basis columns
-# as fixed effects. k=6 with absorb.cons=TRUE produces 5 basis columns.
+# as fixed effects. k=6 with absorb.cons=TRUE produces 4 basis columns.
 # Knots at 0.5 and 12.5 enforce cyclicity so December wraps smoothly to January.
 
 incidents$month_of_year <- as.numeric(as.character(incidents$month))
